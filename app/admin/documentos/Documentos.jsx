@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
 import { gerarCapaPdf } from '@/lib/capaPdf';
-import { sincronizarPastas } from '../actions';
+import { sincronizarPastas, planoImportacaoDrive, copiarFicheiroDrive } from '../actions';
 
 const TIPOS = [['catalogo', 'Catálogo'], ['precos', 'Tabela de preços'], ['outro', 'Outro']];
 const formatoDe = (nome) => /\.(xlsx|xls|csv)$/i.test(nome) ? 'excel' : /\.pdf$/i.test(nome) ? 'pdf' : null;
@@ -72,6 +72,24 @@ export default function Documentos({ empresas, docs, filtro }) {
     setAEnviar(false); router.refresh();
   }
 
+  async function importarDrive() {
+    setAEnviar(true); setEstado('A ler a pasta Catalogos do Google Drive…');
+    try {
+      const { plano, semMarca } = await planoImportacaoDrive();
+      let copiados = 0, existentes = 0; const erros = [];
+      for (const [i, f] of plano.entries()) {
+        setEstado(`A copiar ${i + 1} de ${plano.length}: ${f.destino}`);
+        try {
+          const r = await copiarFicheiroDrive(f.id, f.destino);
+          r.estado === 'copiado' ? copiados++ : existentes++;
+        } catch (e) { erros.push(`${f.destino}: ${e.message}`); }
+      }
+      setEstado(`Drive: ${copiados} copiado(s), ${existentes} já existiam.${semMarca.length ? ' Pastas sem marca no portal: ' + semMarca.join(', ') + '.' : ''}${erros.length ? ' Erros: ' + erros.slice(0, 5).join('; ') : ''}`);
+      setAEnviar(false);
+      if (copiados) await sincronizar();
+    } catch (e) { setEstado(e.message); setAEnviar(false); }
+  }
+
   async function atualizar(id, dados) {
     await createClient().from('documentos').update(dados).eq('id', id);
     router.refresh();
@@ -94,6 +112,7 @@ export default function Documentos({ empresas, docs, filtro }) {
         <p className="muted" style={{ marginTop: 0 }}>Coloque os ficheiros por FTP ou pelo Gestor de Ficheiros do cPanel na pasta <code>catalogos/&lt;pasta da marca&gt;</code> e carregue em Sincronizar. Os ficheiros novos aparecem aqui e as capas dos PDF são criadas automaticamente.</p>
         <div className="linha">
           <button type="button" className="btn primario" disabled={aEnviar} onClick={sincronizar}>Sincronizar pastas</button>
+          <button type="button" className="btn" disabled={aEnviar} onClick={importarDrive}>Importar do Google Drive</button>
           {estado && <span role="status" className="muted">{estado}</span>}
         </div>
       </div>

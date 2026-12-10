@@ -1,6 +1,6 @@
 'use server';
 import { createClient, createServiceClient } from '@/lib/supabase/server';
-import { listarPasta, linkFicheiro } from '@/lib/webtuga';
+import { listarPasta, linkFicheiro, listarDrive, copiarDoDrive } from '@/lib/webtuga';
 
 async function exigirAdmin() {
   const supabase = await createClient();
@@ -61,4 +61,38 @@ export async function sincronizarPastas() {
   const { data: semCapa } = await supabase.from('documentos').select('id, empresa_id, ficheiro_path').eq('origem', 'webtuga').eq('formato', 'pdf').is('capa_path', null).limit(50);
   res.capas = (semCapa || []).map((d) => ({ id: d.id, empresa_id: d.empresa_id, url: linkFicheiro(d.ficheiro_path, { segundos: 1800 }) }));
   return res;
+}
+
+// ---- Importação dos catálogos a partir do Google Drive ----
+// Pasta "Catalogos" do Drive (partilhada por link durante a importação); pode mudar-se na variável DRIVE_CATALOGOS
+const DRIVE_CATALOGOS = () => process.env.DRIVE_CATALOGOS || '1DirHgG7b-oRtNGuldgm6AWUG7FPH_jkh';
+const norm = (t) => (t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]/g, '');
+const ALIAS = { ecamacho: 'Camacho', exclusivascamacho: 'Camacho', mimaxlighting: 'Mimax', mimaxiluminacao: 'Mimax', gildehandwerk: 'Gilde',
+  ptmproductosdetodoelmundo: 'PTM', viminbox: 'Vimin', cosmosartesania: 'Cosmos', artesanatocosmos: 'Cosmos' };
+
+// Devolve a lista de ficheiros do Drive já com a pasta da marca correspondente na Webtuga
+export async function planoImportacaoDrive() {
+  const supabase = await exigirAdmin();
+  const { data: empresas } = await supabase.from('empresas').select('nome, pasta_webtuga').not('pasta_webtuga', 'is', null);
+  const porNome = new Map();
+  for (const e of empresas || []) { porNome.set(norm(e.pasta_webtuga), e.pasta_webtuga); porNome.set(norm(e.nome), e.pasta_webtuga); }
+  const ficheiros = await listarDrive(DRIVE_CATALOGOS());
+  const semMarca = new Set();
+  const usados = new Set();
+  const plano = [];
+  for (const f of ficheiros) {
+    const pasta = porNome.get(norm(f.pasta)) || (ALIAS[norm(f.pasta)] && porNome.get(norm(ALIAS[norm(f.pasta)])));
+    if (!pasta) { semMarca.add(f.pasta); continue; }
+    let nome = f.nome.replace(/[\\/]/g, '-');
+    if (f.sub) nome = `${f.sub} - ${nome}`.replace(/[\\/]/g, '-');
+    while (usados.has(`${pasta}/${nome}`)) nome = nome.replace(/(\.[^.]+)$/, ' (2)$1');
+    usados.add(`${pasta}/${nome}`);
+    plano.push({ id: f.id, destino: `${pasta}/${nome}`, marca: pasta });
+  }
+  return { plano, semMarca: [...semMarca] };
+}
+
+export async function copiarFicheiroDrive(id, destino) {
+  await exigirAdmin();
+  return copiarDoDrive(id, destino);
 }

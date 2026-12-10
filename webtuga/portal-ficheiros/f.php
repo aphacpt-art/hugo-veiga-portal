@@ -22,6 +22,67 @@ if (!ctype_digit($e) || (int)$e < time()) falhar(410, 'Este link expirou. Volte 
 
 $base = realpath($cfg['base']);
 if ($base === false) falhar(500, 'Pasta de catálogos não encontrada.');
+
+// ---- Importação a partir do Google Drive (pasta partilhada por link) ----
+function obter(string $url, ?string $destino = null): array {
+  $ch = curl_init($url);
+  $fh = null;
+  $op = [CURLOPT_FOLLOWLOCATION => true, CURLOPT_MAXREDIRS => 8, CURLOPT_CONNECTTIMEOUT => 20, CURLOPT_TIMEOUT => 900,
+    CURLOPT_USERAGENT => 'Mozilla/5.0 (portal Hugo Veiga)', CURLOPT_SSL_VERIFYPEER => true];
+  if ($destino !== null) { $fh = fopen($destino, 'wb'); $op[CURLOPT_FILE] = $fh; } else { $op[CURLOPT_RETURNTRANSFER] = true; }
+  curl_setopt_array($ch, $op);
+  $corpo = curl_exec($ch);
+  $info = ['codigo' => (int)curl_getinfo($ch, CURLINFO_RESPONSE_CODE), 'tipo' => (string)curl_getinfo($ch, CURLINFO_CONTENT_TYPE), 'erro' => curl_error($ch)];
+  curl_close($ch);
+  if ($fh) fclose($fh);
+  return [$destino === null ? (string)$corpo : '', $info];
+}
+function listarDrive(string $id, string $pasta, string $sub, int $nivel, array &$saida): void {
+  if ($nivel > 4) return;
+  [$html, $info] = obter('https://drive.google.com/embeddedfolderview?id=' . rawurlencode($id));
+  if ($info['codigo'] !== 200) throw new RuntimeException('Não consegui abrir a pasta do Drive (confirme que está partilhada por link).');
+  preg_match_all('#id="entry-([\w-]+)".*?href="([^"]+)".*?class="flip-entry-title">(.*?)</div>#s', $html, $m, PREG_SET_ORDER);
+  foreach ($m as [, $fid, $href, $titulo]) {
+    $titulo = trim(html_entity_decode(strip_tags($titulo), ENT_QUOTES | ENT_HTML5, 'UTF-8'));
+    if (strpos($href, '/folders/') !== false) {
+      if ($nivel === 0) listarDrive($fid, $titulo, '', 1, $saida);
+      else listarDrive($fid, $pasta, trim($sub . ' ' . $titulo), $nivel + 1, $saida);
+    } elseif ($nivel > 0 && preg_match('/\.(pdf|xlsx|xls|csv)$/i', $titulo)) {
+      $saida[] = ['id' => $fid, 'pasta' => $pasta, 'sub' => $sub, 'nome' => $titulo];
+    }
+  }
+}
+if ($a === 'dl') {
+  if (!preg_match('/^[\w-]{10,}$/', $p)) falhar(400, 'Pasta inválida.');
+  @set_time_limit(300);
+  $saida = [];
+  try { listarDrive($p, '', '', 0, $saida); } catch (RuntimeException $ex) { falhar(502, $ex->getMessage()); }
+  header('Content-Type: application/json; charset=utf-8');
+  echo json_encode(['ficheiros' => $saida], JSON_UNESCAPED_UNICODE);
+  exit;
+}
+if ($a === 'dc') {
+  // p = id do ficheiro no Drive; n = "<pasta da marca>/<nome do ficheiro>"
+  if (!preg_match('/^[\w-]{10,}$/', $p)) falhar(400, 'Ficheiro inválido.');
+  $partes = explode('/', $n);
+  if (count($partes) !== 2 || $partes[0] === '' || $partes[1] === '' || strpos($n, '..') !== false || !preg_match('/\.(pdf|xlsx|xls|csv)$/i', $partes[1])) falhar(400, 'Destino inválido.');
+  $dir = $base . '/' . $partes[0];
+  if (!is_dir($dir) && !mkdir($dir, 0755, true)) falhar(500, 'Não consegui criar a pasta.');
+  $final = $dir . '/' . $partes[1];
+  header('Content-Type: application/json; charset=utf-8');
+  if (is_file($final) && filesize($final) > 0) { echo json_encode(['estado' => 'ja_existe']); exit; }
+  @set_time_limit(0);
+  $tmp = $final . '.parcial';
+  [, $info] = obter('https://drive.usercontent.google.com/download?id=' . rawurlencode($p) . '&export=download&confirm=t', $tmp);
+  if ($info['codigo'] !== 200 || stripos($info['tipo'], 'text/html') === 0 || filesize($tmp) === 0) {
+    @unlink($tmp);
+    falhar(502, 'O Drive não entregou o ficheiro (' . $info['codigo'] . ' ' . $info['erro'] . '). Confirme que a pasta está partilhada por link.');
+  }
+  rename($tmp, $final);
+  echo json_encode(['estado' => 'copiado', 'tamanho' => filesize($final)]);
+  exit;
+}
+
 $alvo = realpath($base . '/' . ltrim($p, '/'));
 if ($alvo === false || strpos($alvo, $base . DIRECTORY_SEPARATOR) !== 0 && $alvo !== $base) falhar(404, 'Não encontrado.');
 
