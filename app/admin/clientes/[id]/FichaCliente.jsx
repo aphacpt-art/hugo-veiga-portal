@@ -2,7 +2,6 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
-import { enviarConvites } from '../../actions';
 
 const CAMPOS = [['nome', 'Nome *'], ['empresa_cliente', 'Empresa / loja'], ['nif', 'NIF'], ['email', 'E-mail *'],
   ['telefone', 'Telefone'], ['morada', 'Morada'], ['codigo_postal', 'Código postal'], ['localidade', 'Localidade'], ['pais', 'País']];
@@ -35,19 +34,12 @@ export default function FichaCliente({ cliente, empresas, acessosIniciais, ativi
     if (!cliente) router.replace(`/admin/clientes/${id}`); else router.refresh();
   }
 
-  async function convidar() {
-    setMsg(''); setErro('');
-    try { const r = await enviarConvites([cliente.id]); r.erros.length ? setErro(r.erros.join('; ')) : setMsg('Convite enviado.'); router.refresh(); }
-    catch (e) { setErro(e.message); }
-  }
-
   return (
     <form onSubmit={guardar}>
       <p><a href="/admin/clientes" className="muted">← Clientes</a></p>
       <div className="linha" style={{ justifyContent: 'space-between' }}>
         <h1>{cliente ? cliente.nome : 'Novo cliente'}</h1>
         <div className="linha">
-          {cliente && <button type="button" className="btn" onClick={convidar}>{cliente.user_id ? 'Enviar link de nova password' : 'Enviar convite de acesso'}</button>}
           <button className="btn primario" disabled={aGuardar}>{aGuardar ? 'A guardar…' : 'Guardar'}</button>
         </div>
       </div>

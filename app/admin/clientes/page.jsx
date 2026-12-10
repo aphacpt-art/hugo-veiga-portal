@@ -4,7 +4,7 @@ import ConvidarSelecionados from './ConvidarSelecionados';
 export default async function Clientes({ searchParams }) {
   const { q = '' } = await searchParams;
   const supabase = await createClient();
-  let c = supabase.from('clientes').select('id, nif, nome, empresa_cliente, email, telefone, estado, user_id, convidado_em, acessos(count)').order('nome').limit(500);
+  let c = supabase.from('clientes').select('id, nif, nome, empresa_cliente, email, telefone, estado, user_id, convidado_em, acessos(count)').order('nome').limit(3000);
   const t = q.replace(/[%,()]/g, ' ').trim();
   if (t) c = c.or(`nome.ilike.%${t}%,nif.ilike.%${t}%,email.ilike.%${t}%,empresa_cliente.ilike.%${t}%`);
   const { data: clientes } = await c;
