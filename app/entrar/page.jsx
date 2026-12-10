@@ -57,6 +57,8 @@ export default function Entrar() {
           </button>
         </p>
         <hr style={{ border: 0, borderTop: '1px solid var(--line)', margin: '16px 0' }} />
+        <p className="muted" style={{ textAlign: 'center', fontSize: 14, margin: '0 0 8px' }}>Já é cliente e é a primeira vez que entra?</p>
+        <a className="btn primario" style={{ width: '100%', marginBottom: 16 }} href="/ativar-conta">Ativar a minha conta</a>
         <p className="muted" style={{ textAlign: 'center', fontSize: 14, margin: '0 0 8px' }}>Ainda não é cliente?</p>
         <a className="btn" style={{ width: '100%' }} href="/solicitar-contacto">Solicitar contacto</a>
       </form>

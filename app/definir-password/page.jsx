@@ -3,14 +3,11 @@ import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
 
-const soDigitos = (s) => (s || '').replace(/\D/g, '');
-
 export default function DefinirPassword() {
   const router = useRouter();
   const [pronto, setPronto] = useState(false);
   const [semSessao, setSemSessao] = useState(false);
   const [cliente, setCliente] = useState(null);
-  const [nif, setNif] = useState('');
   const [p1, setP1] = useState('');
   const [p2, setP2] = useState('');
   const [erro, setErro] = useState('');
@@ -36,7 +33,6 @@ export default function DefinirPassword() {
   async function submeter(e) {
     e.preventDefault();
     setErro('');
-    if (cliente && soDigitos(nif) !== soDigitos(cliente.nif)) return setErro('O NIF não corresponde à sua ficha de cliente.');
     if (p1.length < 8) return setErro('A password deve ter pelo menos 8 caracteres.');
     if (p1 !== p2) return setErro('As passwords não coincidem.');
     setAEnviar(true);
@@ -64,10 +60,6 @@ export default function DefinirPassword() {
         <p className="muted" style={{ textAlign: 'center', marginTop: 0 }}>
           {cliente ? `Bem-vindo${cliente.nome ? ', ' + cliente.nome : ''}. Defina a sua password.` : 'Defina a sua password.'}
         </p>
-        {cliente && (<>
-          <label htmlFor="nif">NIF (para confirmar a sua identidade)</label>
-          <input id="nif" inputMode="numeric" required value={nif} onChange={(e) => setNif(e.target.value)} />
-        </>)}
         <label htmlFor="p1">Nova password</label>
         <input id="p1" type="password" autoComplete="new-password" required value={p1} onChange={(e) => setP1(e.target.value)} />
         <label htmlFor="p2">Repetir password</label>

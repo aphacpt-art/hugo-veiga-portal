@@ -23,7 +23,7 @@ export async function enviarConvites(ids) {
     let error;
     if (c.user_id) {
       // já tem conta: envia link para redefinir a password
-      ({ error } = await servico.auth.resetPasswordForEmail(c.email, { redirectTo: `${site}/auth/callback?next=/definir-password` }));
+      ({ error } = await servico.auth.resetPasswordForEmail(c.email, { redirectTo: `${site}/definir-password` }));
     } else {
       ({ error } = await servico.auth.admin.inviteUserByEmail(c.email, { redirectTo: `${site}/definir-password` }));
     }

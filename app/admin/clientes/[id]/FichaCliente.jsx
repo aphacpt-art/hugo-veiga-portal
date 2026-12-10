@@ -4,7 +4,7 @@ import { useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
 import { enviarConvites } from '../../actions';
 
-const CAMPOS = [['nome', 'Nome *'], ['empresa_cliente', 'Empresa / loja'], ['nif', 'NIF *'], ['email', 'E-mail *'],
+const CAMPOS = [['nome', 'Nome *'], ['empresa_cliente', 'Empresa / loja'], ['nif', 'NIF'], ['email', 'E-mail *'],
   ['telefone', 'Telefone'], ['morada', 'Morada'], ['codigo_postal', 'Código postal'], ['localidade', 'Localidade'], ['pais', 'País']];
 
 export default function FichaCliente({ cliente, empresas, acessosIniciais, atividade }) {
