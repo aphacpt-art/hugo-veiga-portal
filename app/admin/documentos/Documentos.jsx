@@ -75,12 +75,16 @@ export default function Documentos({ empresas, docs, filtro }) {
   async function importarDrive() {
     setAEnviar(true); setEstado('A ler a pasta Catalogos do Google Drive…');
     try {
-      const { plano, semMarca } = await planoImportacaoDrive();
+      const res = await planoImportacaoDrive();
+      if (res.erro) throw new Error('Erro ao ler o Google Drive: ' + res.erro);
+      const { plano, semMarca } = res;
+      if (!plano.length) throw new Error(`Não encontrei ficheiros PDF/Excel na pasta do Drive (está partilhada como "Qualquer pessoa com o link"?).${semMarca.length ? ' Pastas sem marca no portal: ' + semMarca.join(', ') + '.' : ''}`);
       let copiados = 0, existentes = 0; const erros = [];
       for (const [i, f] of plano.entries()) {
         setEstado(`A copiar ${i + 1} de ${plano.length}: ${f.destino}`);
         try {
           const r = await copiarFicheiroDrive(f.id, f.destino);
+          if (r.erro) throw new Error(r.erro);
           r.estado === 'copiado' ? copiados++ : existentes++;
         } catch (e) { erros.push(`${f.destino}: ${e.message}`); }
       }

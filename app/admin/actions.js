@@ -71,7 +71,13 @@ const ALIAS = { ecamacho: 'Camacho', exclusivascamacho: 'Camacho', mimaxlighting
   ptmproductosdetodoelmundo: 'PTM', viminbox: 'Vimin', cosmosartesania: 'Cosmos', artesanatocosmos: 'Cosmos' };
 
 // Devolve a lista de ficheiros do Drive já com a pasta da marca correspondente na Webtuga
-export async function planoImportacaoDrive() {
+// Erros devolvidos como texto (em produção o Next esconde a mensagem das exceções)
+const comErro = (fn) => async (...args) => {
+  try { return await fn(...args); } catch (e) { return { erro: e?.message || String(e) }; }
+};
+
+export async function planoImportacaoDrive() { return comErro(_planoImportacaoDrive)(); }
+async function _planoImportacaoDrive() {
   const supabase = await exigirAdmin();
   const { data: empresas } = await supabase.from('empresas').select('nome, pasta_webtuga').not('pasta_webtuga', 'is', null);
   const porNome = new Map();
@@ -93,6 +99,5 @@ export async function planoImportacaoDrive() {
 }
 
 export async function copiarFicheiroDrive(id, destino) {
-  await exigirAdmin();
-  return copiarDoDrive(id, destino);
+  return comErro(async () => { await exigirAdmin(); return copiarDoDrive(id, destino); })();
 }
