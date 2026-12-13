@@ -12,7 +12,7 @@ img { max-width: 100%; display: block; }
 .wrap { max-width: 1120px; margin: 0 auto; padding: 0 16px; }
 header.top { background: #eef1f5; border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 10; }
 header.top .wrap { display: flex; align-items: center; gap: 16px; height: 60px; }
-.marca { font-weight: 700; letter-spacing: .04em; text-decoration: none; font-size: 18px; }
+.marca { color: #8a939f; font-weight: 700; letter-spacing: .04em; text-decoration: none; font-size: 18px; }
 .marca span { color: var(--accent); }
 nav.menu { margin-left: auto; display: flex; gap: 16px; align-items: center; font-size: 14px; }
 nav.menu a { text-decoration: none; color: var(--muted); }
