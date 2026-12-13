@@ -1,0 +1,3 @@
+{
+  "crons": [{ "path": "/api/manter-ligado", "schedule": "0 6 * * *" }]
+}
