@@ -1,0 +1,35 @@
+# Lê os catálogos novos do portal para a pesquisa por texto e fotografia.
+# Corre de hora a hora (e pode ser lançado à mão em Actions > Ler catálogos > Run workflow).
+# Não precisa de segredos: o portal confirma que o pedido vem deste repositório (token OIDC do GitHub).
+name: Ler catálogos
+on:
+  schedule:
+    - cron: "17 * * * *"
+  workflow_dispatch:
+
+permissions:
+  id-token: write
+  contents: read
+  actions: write
+
+concurrency:
+  group: ler-catalogos
+  cancel-in-progress: false
+
+jobs:
+  indexar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pymupdf==1.26.5 openpyxl==3.1.5 requests==2.32.5
+      - run: python indexador/indexar.py
+      # O GitHub desliga tarefas agendadas sem atividade no repositório há 60 dias: isto mantém-na ligada
+      - name: Manter a tarefa ligada
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X PUT "repos/${{ github.repository }}/actions/workflows/indexar.yml/enable" || true
