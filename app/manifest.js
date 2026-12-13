@@ -5,8 +5,8 @@ export default function manifest() {
     description: 'Catálogos e tabelas de preços das marcas representadas.',
     start_url: '/',
     display: 'standalone',
-    background_color: '#f7f5f1',
-    theme_color: '#8a5a2b',
+    background_color: '#ffffff',
+    theme_color: '#1d5fb8',
     lang: 'pt-PT',
     icons: [
       { src: '/icon-192.png', sizes: '192x192', type: 'image/png' },

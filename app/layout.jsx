@@ -7,7 +7,7 @@ export const metadata = {
   appleWebApp: { capable: true, title: 'Hugo Veiga', statusBarStyle: 'default' },
 };
 
-export const viewport = { themeColor: '#8a5a2b', width: 'device-width', initialScale: 1 };
+export const viewport = { themeColor: '#1d5fb8', width: 'device-width', initialScale: 1 };
 
 export default function RootLayout({ children }) {
   return (

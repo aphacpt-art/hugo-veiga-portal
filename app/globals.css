@@ -1,11 +1,8 @@
 :root {
-  --bg: #f7f5f1; --surface: #ffffff; --ink: #1f1b16; --muted: #6b645a; --line: #e4ded4;
-  --accent: #8a5a2b; --accent-ink: #ffffff; --danger: #b3261e; --ok: #2e7d32;
-  --radius: 12px; --shadow: 0 1px 2px rgba(0,0,0,.06), 0 4px 16px rgba(0,0,0,.05);
-}
-@media (prefers-color-scheme: dark) {
-  :root { --bg: #15130f; --surface: #1f1c17; --ink: #f1ece4; --muted: #a79f93; --line: #353028;
-    --accent: #d39a5c; --accent-ink: #1a1206; --shadow: none; }
+  color-scheme: light;
+  --bg: #ffffff; --surface: #ffffff; --ink: #1f2933; --muted: #5f6b7a; --line: #d9dee5;
+  --accent: #1d5fb8; --accent-ink: #ffffff; --danger: #b3261e; --ok: #2e7d32;
+  --radius: 12px; --shadow: 0 1px 2px rgba(16,24,40,.06), 0 4px 16px rgba(16,24,40,.05);
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; background: var(--bg); color: var(--ink);
@@ -13,7 +10,7 @@ html, body { margin: 0; background: var(--bg); color: var(--ink);
 a { color: inherit; }
 img { max-width: 100%; display: block; }
 .wrap { max-width: 1120px; margin: 0 auto; padding: 0 16px; }
-header.top { background: var(--surface); border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 10; }
+header.top { background: #eef1f5; border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 10; }
 header.top .wrap { display: flex; align-items: center; gap: 16px; height: 60px; }
 .marca { font-weight: 700; letter-spacing: .04em; text-decoration: none; font-size: 18px; }
 .marca span { color: var(--accent); }
