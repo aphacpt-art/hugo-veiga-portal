@@ -65,7 +65,7 @@ export async function sincronizarPastas() {
 
 // ---- Importação dos catálogos a partir do Google Drive ----
 // Pasta "Catalogos" do Drive (partilhada por link durante a importação); pode mudar-se na variável DRIVE_CATALOGOS
-const DRIVE_CATALOGOS = () => process.env.DRIVE_CATALOGOS || '1DirHgG7b-oRtNGuldgm6AWUG7FPH_jkh';
+const DRIVE_CATALOGOS = () => process.env.DRIVE_CATALOGOS || '15GNitbgNW18ObLnjSiGq5FWBfrEik1M9';
 const norm = (t) => (t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]/g, '');
 const ALIAS = { ecamacho: 'Camacho', exclusivascamacho: 'Camacho', mimaxlighting: 'Mimax', mimaxiluminacao: 'Mimax', gildehandwerk: 'Gilde',
   ptmproductosdetodoelmundo: 'PTM', viminbox: 'Vimin', cosmosartesania: 'Cosmos', artesanatocosmos: 'Cosmos' };
