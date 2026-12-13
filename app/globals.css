@@ -70,3 +70,11 @@ table.lista th { color: var(--muted); font-weight: 500; }
 .produto .foto { aspect-ratio: 1; background: var(--bg); overflow: hidden; }
 .produto .foto img { width: 100%; height: 100%; object-fit: cover; }
 .preco { font-weight: 700; color: var(--accent); }
+/* Pesquisa por texto e fotografia */
+.resultado { text-decoration: none; color: inherit; }
+.resultado .foto { display: flex; align-items: center; justify-content: center; background: #fff; }
+.resultado .foto img { object-fit: contain; }
+.resultado .sem-foto { font-size: 48px; opacity: .4; }
+.resultado .marca { font-weight: 700; font-size: 16px; }
+.foto-pesquisa { display: flex; gap: 16px; align-items: center; margin: 20px 0; }
+.foto-pesquisa img { width: 120px; height: 120px; object-fit: cover; border-radius: var(--radius); border: 1px solid var(--line); }

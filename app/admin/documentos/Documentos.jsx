@@ -150,7 +150,7 @@ export default function Documentos({ empresas, docs, filtro }) {
       </div>
       <div className="card tabela-scroll">
         <table className="lista">
-          <thead><tr><th>Título</th><th>Empresa</th><th>Tipo</th><th>Formato</th><th>Visível</th><th></th></tr></thead>
+          <thead><tr><th>Título</th><th>Empresa</th><th>Tipo</th><th>Formato</th><th>Visível</th><th>Pesquisa</th><th></th></tr></thead>
           <tbody>
             {docs.map((d) => (
               <tr key={d.id}>
@@ -159,10 +159,11 @@ export default function Documentos({ empresas, docs, filtro }) {
                 <td><select value={d.tipo} onChange={(e) => atualizar(d.id, { tipo: e.target.value })} aria-label="Tipo">{TIPOS.map(([v, n]) => <option key={v} value={v}>{n}</option>)}</select></td>
                 <td>{d.formato === 'excel' ? 'Excel' : 'PDF'}{d.origem === 'webtuga' ? ' · Webtuga' : ''}{d.capa_path ? '' : ' · sem capa'}</td>
                 <td><input type="checkbox" style={{ width: 'auto' }} checked={d.ativo} onChange={(e) => atualizar(d.id, { ativo: e.target.checked })} aria-label="Visível" /></td>
+                <td title={d.indice_erro || ''}>{d.indice_estado === 'feito' ? '✓ lido' : d.indice_estado === 'a_ler' ? `a ler (pág. ${d.indice_pagina})` : d.indice_estado === 'erro' ? <button className="btn" onClick={() => atualizar(d.id, { indice_estado: 'pendente', indice_pagina: 0, indice_erro: null })}>⚠ erro · repetir</button> : 'por ler'}</td>
                 <td className="linha"><a className="btn" href={`/documento/${d.id}?acao=ver`} target="_blank" rel="noopener">Ver</a><button className="btn perigo" onClick={() => apagar(d)}>Apagar</button></td>
               </tr>
             ))}
-            {!docs.length && <tr><td colSpan={6} className="muted">Sem documentos.</td></tr>}
+            {!docs.length && <tr><td colSpan={7} className="muted">Sem documentos.</td></tr>}
           </tbody>
         </table>
       </div>
