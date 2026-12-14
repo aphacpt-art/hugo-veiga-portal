@@ -21,10 +21,10 @@ jobs:
         env:
           KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
         run: |
-          if [ -z "$KEYSTORE_B64" ]; then echo "Falta o segredo ANDROID_KEYSTORE_BASE64"; exit 1; fi
+          if [ -z "$KEYSTORE_B64" ]; then echo "::warning::Sem o segredo ANDROID_KEYSTORE_BASE64: o pacote sai SEM assinatura (não serve para a Google Play)"; exit 0; fi
           echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/upload.jks"
           echo "ANDROID_KEYSTORE_PATH=$RUNNER_TEMP/upload.jks" >> "$GITHUB_ENV"
-      - name: Gerar AAB e APK assinados
+      - name: Gerar AAB e APK
         working-directory: android
         env:
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
@@ -34,8 +34,8 @@ jobs:
           ./gradlew --no-daemon bundleRelease assembleRelease
           mkdir -p ../saida
           cp app/build/outputs/bundle/release/app-release.aab ../saida/hugo-veiga.aab
-          cp app/build/outputs/apk/release/app-release.apk ../saida/hugo-veiga.apk
-          keytool -printcert -jarfile ../saida/hugo-veiga.apk | grep SHA256 || true
+          cp app/build/outputs/apk/release/app-release*.apk ../saida/ || true
+          keytool -printcert -jarfile ../saida/hugo-veiga.aab | grep SHA256 || true
       - uses: actions/upload-artifact@v4
         with:
           name: hugo-veiga-android
