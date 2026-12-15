@@ -1,4 +1,5 @@
 import './globals.css';
+import RegistarSW from '@/components/RegistarSW';
 
 export const metadata = {
   title: 'Hugo Veiga',
@@ -12,7 +13,10 @@ export const viewport = { themeColor: '#1d5fb8', width: 'device-width', initialS
 export default function RootLayout({ children }) {
   return (
     <html lang="pt-PT">
-      <body>{children}</body>
+      <body>
+        {children}
+        <RegistarSW />
+      </body>
     </html>
   );
 }

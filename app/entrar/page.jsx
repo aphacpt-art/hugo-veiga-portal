@@ -35,6 +35,9 @@ function EntradaCliente({ abrirEquipa }) {
           Acesso da equipa
         </button>
       </p>
+      <p style={{ textAlign: 'center', fontSize: 13, margin: '4px 0 0' }}>
+        <a href="/privacidade" style={{ color: 'var(--muted)' }}>Política de privacidade</a>
+      </p>
     </form>
   );
 }

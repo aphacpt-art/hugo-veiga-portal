@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "pt.hugoveiga.app",
+      "sha256_cert_fingerprints": [
+        "1E:C1:EE:95:86:51:10:6C:88:7E:17:67:43:54:07:0F:2C:26:4D:D9:4B:2C:EA:08:7D:56:29:B7:46:E4:5D:DA"
+      ]
+    }
+  }
+]
