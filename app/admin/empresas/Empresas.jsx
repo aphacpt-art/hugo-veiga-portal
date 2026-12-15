@@ -54,7 +54,7 @@ export default function Empresas({ iniciais }) {
           <label htmlFor="desc">Descrição curta</label>
           <textarea id="desc" rows={2} value={ed.descricao ?? ''} onChange={(e) => setEd({ ...ed, descricao: e.target.value })} />
           <label htmlFor="logo">Logótipo (PNG, JPG ou SVG)</label>
-          <input id="logo" type="file" accept="image/*" onChange={(e) => setLogo(e.target.files?.[0] || null)} />
+          <input id="logo" type="file" accept="image/*" onChange={(e) => { const f = e.target.files?.[0] || null; if (f && !f.type.startsWith("image/")) { window.alert("O logótipo tem de ser uma imagem (PNG, JPG ou SVG), não um PDF."); e.target.value = ""; setLogo(null); return; } setLogo(f); }} />
           <label style={{ display: 'flex', gap: 8, alignItems: 'center', color: 'var(--ink)' }}>
             <input type="checkbox" style={{ width: 'auto' }} checked={!!ed.ativa} onChange={(e) => setEd({ ...ed, ativa: e.target.checked })} /> Visível para os clientes</label>
           {erro && <p className="erro">{erro}</p>}
